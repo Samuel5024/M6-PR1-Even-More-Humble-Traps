@@ -26,14 +26,14 @@ public class TrapTests
     }
 
     [Test]
-    public void PlayerEntering_PlayerTargetedTrap_ReducesSpeedBy1()
+    public void PlayerEntering_PlayerTargetedTrap_HalvesSpeed()
     {
         Trap trap = new Trap();
         ICharacterMover characterMover = new TestCharacterMover { IsPlayer = true, Speed = 3 };
 
         trap.HandleCharacterEntered(characterMover, TrapTargetType.Player, TrapEffectType.Sticky);
 
-        Assert.AreEqual(2, characterMover.Speed);
+        Assert.AreEqual(1.5f, characterMover.Speed);
     }
 
     [Test]
@@ -45,7 +45,7 @@ public class TrapTests
         trap.HandleCharacterEntered(characterMover, TrapTargetType.Player, TrapEffectType.Sticky);
         trap.HandleCharacterExited(characterMover, TrapTargetType.Player, TrapEffectType.Sticky);
 
-        Assert.AreEqual(3, characterMover.Speed);
+        Assert.AreEqual(3f, characterMover.Speed);
     }
 
     [Test]

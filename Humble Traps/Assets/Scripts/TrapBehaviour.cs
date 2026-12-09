@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -36,6 +37,8 @@ public class TrapBehaviour : MonoBehaviour
 
 public class Trap
 {
+    private readonly Dictionary<ICharacterMover, float> stickyTrapSpeeds = new Dictionary<ICharacterMover, float>();
+
     public void HandleCharacterEntered(ICharacterMover characterMover, TrapTargetType trapTargetType)
     {
         HandleCharacterEntered(characterMover, trapTargetType, TrapEffectType.Damage);
@@ -53,7 +56,11 @@ public class Trap
                 characterMover.Health--;
                 break;
             case TrapEffectType.Sticky:
-                characterMover.Speed -= 1;
+                if (!stickyTrapSpeeds.ContainsKey(characterMover))
+                {
+                    stickyTrapSpeeds.Add(characterMover, characterMover.Speed);
+                    characterMover.Speed *= 0.5f;
+                }
                 break;
             case TrapEffectType.Launch:
                 if (!characterMover.HasProtection)
@@ -65,8 +72,13 @@ public class Trap
     public void HandleCharacterExited(ICharacterMover characterMover, TrapTargetType trapTargetType,
         TrapEffectType trapEffectType)
     {
-        if (trapEffectType == TrapEffectType.Sticky && IsTargetedCharacter(characterMover, trapTargetType))
-            characterMover.Speed += 1;
+        if (trapEffectType == TrapEffectType.Sticky
+            && IsTargetedCharacter(characterMover, trapTargetType)
+            && stickyTrapSpeeds.TryGetValue(characterMover, out var originalSpeed))
+        {
+            characterMover.Speed = originalSpeed;
+            stickyTrapSpeeds.Remove(characterMover);
+        }
     }
 
     private static bool IsTargetedCharacter(ICharacterMover characterMover, TrapTargetType trapTargetType)
