@@ -47,13 +47,18 @@ public class Trap
         if (!IsTargetedCharacter(characterMover, trapTargetType))
             return;
 
-        if (trapEffectType == TrapEffectType.Damage)
+        switch (trapEffectType)
         {
-            characterMover.Health--;
-        }
-        else
-        {
-            characterMover.Speed -= 4;
+            case TrapEffectType.Damage:
+                characterMover.Health--;
+                break;
+            case TrapEffectType.Sticky:
+                characterMover.Speed -= 1;
+                break;
+            case TrapEffectType.Launch:
+                if (!characterMover.HasProtection)
+                    characterMover.Launch();
+                break;
         }
     }
 
@@ -61,7 +66,7 @@ public class Trap
         TrapEffectType trapEffectType)
     {
         if (trapEffectType == TrapEffectType.Sticky && IsTargetedCharacter(characterMover, trapTargetType))
-            characterMover.Speed += 4;
+            characterMover.Speed += 1;
     }
 
     private static bool IsTargetedCharacter(ICharacterMover characterMover, TrapTargetType trapTargetType)
@@ -73,4 +78,4 @@ public class Trap
 }
 
 public enum TrapTargetType {Player, Npc}
-public enum TrapEffectType {Damage, Sticky}
+public enum TrapEffectType {Damage, Sticky, Launch}

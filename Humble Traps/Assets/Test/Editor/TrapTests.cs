@@ -48,10 +48,39 @@ public class TrapTests
         Assert.AreEqual(3, characterMover.Speed);
     }
 
+    [Test]
+    public void UnprotectedPlayerEntering_LaunchTrap_LaunchesPlayer()
+    {
+        Trap trap = new Trap();
+        TestCharacterMover characterMover = new TestCharacterMover { IsPlayer = true };
+
+        trap.HandleCharacterEntered(characterMover, TrapTargetType.Player, TrapEffectType.Launch);
+
+        Assert.AreEqual(1, characterMover.LaunchCount);
+    }
+
+    [Test]
+    public void ProtectedPlayerEntering_LaunchTrap_DoesNotLaunchPlayer()
+    {
+        Trap trap = new Trap();
+        TestCharacterMover characterMover = new TestCharacterMover { IsPlayer = true, HasProtection = true };
+
+        trap.HandleCharacterEntered(characterMover, TrapTargetType.Player, TrapEffectType.Launch);
+
+        Assert.AreEqual(0, characterMover.LaunchCount);
+    }
+
     private class TestCharacterMover : ICharacterMover
     {
         public int Health { get; set; }
         public bool IsPlayer { get; set; }
         public float Speed { get; set; }
+        public bool HasProtection { get; set; }
+        public int LaunchCount { get; private set; }
+
+        public void Launch()
+        {
+            LaunchCount++;
+        }
     }
 }

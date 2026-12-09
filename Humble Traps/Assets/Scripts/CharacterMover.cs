@@ -4,11 +4,16 @@ public class CharacterMover : MonoBehaviour, ICharacterMover
 {
     private const float MovementSpeedScale = 0.002f;
     private CharacterController characterController;
+    private float verticalVelocity;
 
     [SerializeField]
     private bool isPlayer;
     [SerializeField]
     private float speed = 5f;
+    [SerializeField]
+    private bool hasProtection;
+    [SerializeField]
+    private float launchForce = 8f;
     public bool IsPlayer => isPlayer;
     public int Health { get; set;}
     public float Speed
@@ -16,6 +21,17 @@ public class CharacterMover : MonoBehaviour, ICharacterMover
         get => speed;
         set => speed = value;
     }
+    public bool HasProtection
+    {
+        get => hasProtection;
+        set => hasProtection = value;
+    }
+
+    public void Launch()
+    {
+        verticalVelocity = launchForce;
+    }
+
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
@@ -24,7 +40,11 @@ public class CharacterMover : MonoBehaviour, ICharacterMover
     {
         float horizontal = Input.GetAxis("Horizontal");
         float vertical = Input.GetAxis("Vertical");
-        characterController.Move(new Vector3(horizontal * speed * MovementSpeedScale, 0,
-            vertical * speed * MovementSpeedScale));
+        if (characterController.isGrounded && verticalVelocity < 0)
+            verticalVelocity = 0;
+
+        verticalVelocity += Physics.gravity.y * Time.deltaTime;
+        characterController.Move(new Vector3(horizontal * speed * MovementSpeedScale,
+            verticalVelocity * Time.deltaTime, vertical * speed * MovementSpeedScale));
     }
 }
